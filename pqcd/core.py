@@ -328,25 +328,47 @@ def verify_live_site(domain: str, timeout_s: int = 10) -> dict[str, Any]:
         m_error = str(exc)
 
     pqc_tls = bool(surf.get("tls", {}).get("pqc_hybrid_negotiated"))
-    has_manifest = m_status == 200 and not m_error
+    has_dual = (
+        m_status == 200
+        and not m_error
+        and (
+            all(sig_verify.get(a) is True for a in ("ML-DSA-65", "SLH-DSA-SHA2-128f"))
+            if ossl["supports_pqc_cli"]
+            else bool(sig_verify.get("has_mldsa") and sig_verify.get("has_slhdsa"))
+        )
+    )
     score = 0
     if surf.get("tls", {}).get("tls13"):
         score += 20
     if pqc_tls:
-        score += 35
-    if "HSTS_BELOW_2Y_OR_MISSING" not in surf["gaps"]:
+        score += 50
+    hsts_val = surf.get("security_headers", {}).get("strict-transport-security", "")
+    m_hsts = re.search(r"max-age=(\d+)", hsts_val)
+    if m_hsts and int(m_hsts.group(1)) >= 31536000:
         score += 15
     if "MISSING_X_FRAME_OPTIONS" not in surf["gaps"] and "MISSING_X_CONTENT_TYPE_OPTIONS" not in surf["gaps"]:
-        score += 10
-    if has_manifest:
-        score += 20
+        score += 15
+    elif "MISSING_X_FRAME_OPTIONS" not in surf["gaps"] or "MISSING_X_CONTENT_TYPE_OPTIONS" not in surf["gaps"]:
+        score += 8
 
-    grade = "A+" if score >= 95 else ("A" if score >= 80 else ("B" if score >= 60 else ("C" if score >= 40 else "D")))
+    if score >= 90 and has_dual:
+        grade = "A+"
+    elif score >= 90:
+        grade = "A"
+    elif score >= 75:
+        grade = "B"
+    elif score >= 50:
+        grade = "C"
+    elif score >= 30:
+        grade = "D"
+    else:
+        grade = "F"
     return {
-        "ok": surf["ok"] and pqc_tls and has_manifest,
+        "ok": surf["ok"] and pqc_tls,
         "domain": host,
         "score": score,
         "grade": grade,
+        "agility_bonus": has_dual,
         "surface": surf,
         "manifest_url": manifest_url,
         "manifest_http_status": m_status,
