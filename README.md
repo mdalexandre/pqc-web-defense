@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/pqc-web-defense-logo.png" alt="pqc-web-defense: shattered classical padlock revealing an interlocked cobalt lattice and emerald hash monolith" width="780" />
+</p>
+
 # `pqc-web-defense`
 
 **Audited Post-Quantum & Crypto-Agile Web Defense Toolkit (`NIST FIPS 203 / 204 / 205`)**
