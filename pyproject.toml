@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pqc-web-defense"
+version = "1.0.0"
+description = "Audited Post-Quantum & Crypto-Agile Web Defense Toolkit (NIST FIPS 203/204/205, X25519MLKEM768 wire probe, A3 static audit, dual-signed agility manifests, and zero-downtime Ubuntu 22.04 Nginx PQC upgrade)."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [{ name = "Mario Alexandre", email = "security@sincllm.com" }]
+keywords = ["post-quantum", "cryptography", "ml-kem", "ml-dsa", "slh-dsa", "x25519mlkem768", "tls13", "crypto-agility", "nginx"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security :: Cryptography",
+]
+
+[project.scripts]
+pqcd = "pqcd.cli:main"
+
+[project.urls]
+Homepage = "https://sincllm.com/blog/post-quantum-web-defense-ai-audit"
+LiveChecker = "https://sincllm.com/tools/pqc-check/"
+Repository = "https://github.com/mdalexandre/pqc-web-defense"
+
+[tool.setuptools.packages.find]
+include = ["pqc_defense*", "pqcd*"]
