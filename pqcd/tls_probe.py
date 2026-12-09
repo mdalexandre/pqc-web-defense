@@ -126,7 +126,9 @@ def parse_server_hello_record(data: bytes) -> dict[str, Any]:
         return {"ok": False, "error": "truncated TLS record header"}
     rec_type, _rec_ver, rec_len = struct.unpack("!BHH", data[:5])
     if rec_type == 0x15 and len(data) >= 7:
-        return {"ok": False, "error": f"TLS alert level={data[5]} desc={data[6]}"}
+        if data[6] == 70:
+            return {"ok": False, "tls13": False, "pqc_hybrid_negotiated": False, "protocol": "TLSv1.2 or older", "error": "server rejected TLS 1.3 (alert 70: protocol_version)"}
+        return {"ok": False, "tls13": False, "pqc_hybrid_negotiated": False, "error": f"TLS alert level={data[5]} desc={data[6]}"}
     if rec_type != 0x16 or len(data) < 5 + rec_len:
         return {"ok": False, "error": f"unexpected record type 0x{rec_type:02x}"}
     hs = data[5 : 5 + rec_len]

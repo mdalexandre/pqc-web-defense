@@ -98,19 +98,23 @@ def discover_surface(domain: str, timeout_s: int = 8) -> dict[str, Any]:
     tls_info = probe_tls_pqc(host, timeout_s=min(float(timeout_s), 6.0))
 
     url = f"https://{host}/"
-    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "pqc-web-defense-check/1.0"})
-    headers: dict[str, str] = {}
-    http_status = 0
-    error = ""
-    try:
-        with urllib.request.urlopen(req, timeout=timeout_s) as resp:
-            http_status = int(resp.status)
-            headers = {k.lower(): v for k, v in resp.headers.items()}
-    except urllib.error.HTTPError as exc:
-        http_status = int(exc.code)
-        headers = {k.lower(): v for k, v in exc.headers.items()}
-    except Exception as exc:
-        error = str(exc)
+    for method in ("HEAD", "GET"):
+        req = urllib.request.Request(url, method=method, headers={"User-Agent": "pqc-web-defense-check/1.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+                http_status = int(resp.status)
+                headers = {k.lower(): v for k, v in resp.headers.items()}
+                error = ""
+                break
+        except urllib.error.HTTPError as exc:
+            http_status = int(exc.code)
+            headers = {k.lower(): v for k, v in exc.headers.items()}
+            if http_status == 405 and method == "HEAD":
+                continue
+            break
+        except Exception as exc:
+            error = str(exc)
+            break
 
     gaps: list[str] = []
     if not tls_info.get("pqc_hybrid_negotiated"):
