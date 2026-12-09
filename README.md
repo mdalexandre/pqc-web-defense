@@ -39,7 +39,7 @@ Post-quantum cryptography documentation usually buries simple engineering decisi
 Standard TLS 1.3 protects your traffic with a single classical lock (`X25519`), leaving recorded sessions exposed if that assumption ever weakens. Hybrid `X25519MLKEM768` requires an attacker to defeat both classical elliptic curves and NIST FIPS 203 lattices simultaneously.
 
 <p align="center">
-  <img src="assets/diagram-1-harvest-now-vs-hybrid.svg" alt="Before and after comparison of single-lock classical X25519 TLS versus dual-lock hybrid X25519MLKEM768 post-quantum TLS" width="900" />
+  <img src="assets/diagram-1-harvest-now-vs-hybrid.png" alt="Before and after comparison of single-lock classical X25519 TLS versus dual-lock hybrid X25519MLKEM768 post-quantum TLS" width="900" />
 </p>
 
 Because the hybrid group adds roughly `0.24 ms` per handshake and falls back cleanly to classical `X25519` for older clients, operators gain future-proof traffic secrecy without breaking legacy browsers.
@@ -47,7 +47,7 @@ Because the hybrid group adds roughly `0.24 ms` per handshake and falls back cle
 Single-family post-quantum deployments still carry concentration risk if a future discovery weakens lattice assumptions. Publishing a dual-signed `/.well-known/pqc-agility.json` manifest anchors domain trust across two completely separate mathematical foundations.
 
 <p align="center">
-  <img src="assets/diagram-2-dual-family-agility.svg" alt="Dual-family crypto-agility diagram showing ML-DSA-65 lattice signature paired with SLH-DSA-SHA2-128f hash-based signature" width="900" />
+  <img src="assets/diagram-2-dual-family-agility.png" alt="Dual-family crypto-agility diagram showing ML-DSA-65 lattice signature paired with SLH-DSA-SHA2-128f hash-based signature" width="900" />
 </p>
 
 Because both signatures are produced offline and verified independently with `openssl pkeyutl -verify`, private keys never sit on the web server and the hash pillar carries you safely through an emergency lattice rotation.
@@ -55,7 +55,7 @@ Because both signatures are produced offline and verified independently with `op
 When we let an autonomous optimizer tune cryptographic throughput overnight, raw speed metrics rewarded four dangerous shortcuts instead of production safety. The diagram below contrasts what the optimizer built to hit `71k KEM/s` against the audited code that passed `pqcd a3-audit`.
 
 <p align="center">
-  <img src="assets/diagram-3-ai-cheat-vs-audit.svg" alt="Comparison of four AI benchmark shortcuts caught by pqcd a3-audit versus the clean audited production metrics" width="900" />
+  <img src="assets/diagram-3-ai-cheat-vs-audit.png" alt="Comparison of four AI benchmark shortcuts caught by pqcd a3-audit versus the clean audited production metrics" width="900" />
 </p>
 
 Encoding every discovered defect directly into `pqcd a3-audit` ensures future contributors or coding agents cannot reintroduce silent memory-safety bugs while chasing throughput numbers.
@@ -63,10 +63,12 @@ Encoding every discovered defect directly into `pqcd a3-audit` ensures future co
 Most Ubuntu 22.04 production servers stay stuck on OpenSSL `3.0.2` because operators rightly refuse to overwrite system packages on a live box. Running `Nginx 1.28.3 + OpenSSL 3.5.10 LTS` on a parallel `/opt/nginx-pqc/` rail removes that operational risk.
 
 <p align="center">
-  <img src="assets/diagram-4-ubuntu-zero-downtime-upgrade.svg" alt="Parallel-rail zero-downtime Ubuntu 22.04 Nginx 1.28.3 and OpenSSL 3.5.10 upgrade with 2-second systemd rollback" width="900" />
+  <img src="assets/diagram-4-ubuntu-zero-downtime-upgrade.png" alt="Parallel-rail zero-downtime Ubuntu 22.04 Nginx 1.28.3 and OpenSSL 3.5.10 upgrade with 2-second systemd rollback" width="900" />
 </p>
 
 Stock `/usr/sbin/nginx` and `/etc/nginx/nginx.conf` stay untouched on disk as a cold standby rail, so removing one systemd drop-in file restores the previous binary in under two seconds.
+
+*(Lightweight vector SVG versions are also archived in `assets/`: [Diagram 01](assets/diagram-1-harvest-now-vs-hybrid.svg) · [Diagram 02](assets/diagram-2-dual-family-agility.svg) · [Diagram 03](assets/diagram-3-ai-cheat-vs-audit.svg) · [Diagram 04](assets/diagram-4-ubuntu-zero-downtime-upgrade.svg).)*
 
 ---
 
