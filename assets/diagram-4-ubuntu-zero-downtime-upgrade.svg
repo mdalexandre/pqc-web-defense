@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="t4 d4">
+  <title id="t4">Zero-Downtime Ubuntu 22.04 X25519MLKEM768 Nginx Upgrade</title>
+  <desc id="d4">Parallel side-by-side Nginx 1.28.3 plus OpenSSL 3.5.10 LTS architecture with untouched stock Ubuntu Nginx and 2-second systemd rollback.</desc>
+  <rect width="1200" height="630" fill="#f8f8f6"/>
+  <rect x="0" y="0" width="1200" height="6" fill="#15181e"/>
+
+  <!-- Header -->
+  <text x="60" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#454b54" letter-spacing="2">DIAGRAM 04 · ZERO-DOWNTIME UBUNTU 22.04 ROLLOUT</text>
+  <text x="60" y="106" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="400" fill="#15181e">Ship Real X25519MLKEM768 Without Touching Stock Nginx</text>
+  <text x="60" y="138" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#454b54">Build on a parallel rail in /opt/nginx-pqc, validate all existing vhosts first, and keep a 2-second rollback.</text>
+
+  <!-- TRACK 1: STOCK STANDBY RAIL -->
+  <rect x="60" y="176" width="1080" height="106" rx="6" fill="#ffffff" stroke="#cfd5df" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="88" y="208" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700" fill="#454b54" letter-spacing="1">SAFE STANDBY RAIL · NEVER OVERWRITTEN</text>
+  <text x="88" y="242" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#15181e">Stock Ubuntu /usr/sbin/nginx (1.18.0 + OpenSSL 3.0.2)</text>
+  <text x="88" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" fill="#454b54">/etc/nginx/nginx.conf and system packages stay 100% untouched on disk as your safety net</text>
+  <rect x="920" y="205" width="194" height="48" rx="4" fill="#f8f8f6" stroke="#cfd5df"/>
+  <text x="1017" y="234" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700" fill="#454b54">STANDBY · READY</text>
+
+  <!-- TRACK 2: ACTIVE PQC RAIL -->
+  <rect x="60" y="316" width="1080" height="170" rx="6" fill="#ffffff" stroke="#0b6641" stroke-width="2"/>
+  <rect x="60" y="316" width="1080" height="36" rx="4" fill="#eefaf4"/>
+  <text x="88" y="340" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700" fill="#0b6641" letter-spacing="1">ACTIVE POST-QUANTUM RAIL · /opt/nginx-pqc/ (~2 MIN BUILD ON 4 CORES)</text>
+
+  <!-- Step 1 -->
+  <rect x="88" y="370" width="296" height="94" rx="5" fill="#f8f8f6" stroke="#cfd5df"/>
+  <text x="106" y="396" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#1f3fd1">STEP 1 · ISOLATED BUILD</text>
+  <text x="106" y="421" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#15181e">Nginx 1.28.3 + OpenSSL 3.5.10</text>
+  <text x="106" y="446" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#454b54">SHA-256 verified · statically linked</text>
+
+  <line x1="384" y1="417" x2="418" y2="417" stroke="#0b6641" stroke-width="2.5"/>
+  <polygon points="414,411 414,423 424,417" fill="#0b6641"/>
+
+  <!-- Step 2 -->
+  <rect x="426" y="370" width="296" height="94" rx="5" fill="#f8f8f6" stroke="#cfd5df"/>
+  <text x="444" y="396" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#1f3fd1">STEP 2 · DRY-RUN ALL VHOSTS</text>
+  <text x="444" y="421" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#15181e">Reads /etc/nginx/sites-enabled/</text>
+  <text x="444" y="446" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#454b54">Validates every site via -t first</text>
+
+  <line x1="722" y1="417" x2="756" y2="417" stroke="#0b6641" stroke-width="2.5"/>
+  <polygon points="752,411 752,423 762,417" fill="#0b6641"/>
+
+  <!-- Step 3 -->
+  <rect x="764" y="370" width="348" height="94" rx="5" fill="#eefaf4" stroke="#0b6641" stroke-width="1.5"/>
+  <text x="782" y="396" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#0b6641">STEP 3 · SYSTEMD DROP-IN LIVE</text>
+  <text x="782" y="421" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16.5" font-weight="700" fill="#15181e">X25519MLKEM768 Live on Wire</text>
+  <text x="782" y="446" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#0b6641">Legacy X25519 fallback + 0-RTT off</text>
+
+  <!-- ROLLBACK BAR -->
+  <rect x="60" y="510" width="1080" height="58" rx="6" fill="#fff5f5" stroke="#b42318" stroke-width="1.5"/>
+  <text x="84" y="544" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700" fill="#b42318">2-SECOND ROLLBACK:</text>
+  <text x="248" y="544" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#15181e">rm -f /etc/systemd/system/nginx.service.d/pqc.conf &amp;&amp; systemctl daemon-reload &amp;&amp; systemctl restart nginx</text>
+
+  <!-- Footer -->
+  <text x="60" y="602" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#454b54">PQC WEB DEFENSE · PRODUCT MADE BY SINCLLM · scripts/install_nginx_pqc_ubuntu22.sh</text>
+  <text x="1140" y="602" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#1f3fd1">sincllm.com/tools/pqc-check/</text>
+</svg>

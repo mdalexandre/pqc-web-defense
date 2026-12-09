@@ -14,6 +14,62 @@ Zero custom cryptography. Pure Python stdlib + OpenSSL EVP. Includes a pure-Pyth
 
 ---
 
+## How It Works in 30 Seconds (Human Guide)
+
+Post-quantum cryptography documentation usually buries simple engineering decisions under acronym walls. Translate the five terms below once and the rest of this repository reads like a normal systems checklist.
+
+### 10-Second Plain-English Decoder
+
+| Technical Term | Human-Brain Mental Model | What It Protects |
+|---|---|---|
+| **`X25519MLKEM768` (`0x11ec`)** | Two physical deadbolts on the same door, made by two rival lockmakers | Browser traffic stays unreadable unless an attacker breaks both elliptic curves and lattices |
+| **Harvest-Now, Decrypt-Later** | Recording locked phone calls today and saving the tape until someone invents a better lockpick | Past customer traffic, logins, and API payloads captured passively on the wire |
+| **`ML-DSA-65` + `SLH-DSA-SHA2-128f`** | Two independent bridges across a river (lattice bridge plus pure SHA-2 hash bridge) | Domain trust roots survive even if a surprise math breakthrough weakens lattices |
+| **`ssl_early_data off;`** | Refusing to ship a package before checking the buyer's ID a second time | Stops TLS 1.3 0-RTT replay attacks against sensitive POST/auth endpoints |
+| **`pqcd a3-audit`** | Metal detector at the factory exit | Blocks silent AI benchmark shortcuts (secret C rings, runtime `gcc`, lockless caches) before production |
+
+### Which Upgrade Path Fits My Server? (3-Line Decision Tree)
+
+- **Site sits behind Cloudflare?** Toggle **Post-Quantum Key Agreement** at the Cloudflare edge, then upgrade your origin only if you also want post-quantum encryption on the Cloudflare-to-origin hop.
+- **Direct Ubuntu 22.04 Nginx server?** Run `scripts/install_nginx_pqc_ubuntu22.sh` to build isolated `/opt/nginx-pqc/` (`Nginx 1.28.3 + OpenSSL 3.5.10 LTS`) without touching stock `/usr/sbin/nginx`, keeping a 2-second systemd rollback.
+- **Using Caddy v2 or AWS CloudFront?** Run `pqcd render-edge --domain yourdomain.com` and verify the live wire handshake with `pqcd probe-tls --domain yourdomain.com`.
+
+### Visual Architecture
+
+Standard TLS 1.3 protects your traffic with a single classical lock (`X25519`), leaving recorded sessions exposed if that assumption ever weakens. Hybrid `X25519MLKEM768` requires an attacker to defeat both classical elliptic curves and NIST FIPS 203 lattices simultaneously.
+
+<p align="center">
+  <img src="assets/diagram-1-harvest-now-vs-hybrid.svg" alt="Before and after comparison of single-lock classical X25519 TLS versus dual-lock hybrid X25519MLKEM768 post-quantum TLS" width="900" />
+</p>
+
+Because the hybrid group adds roughly `0.24 ms` per handshake and falls back cleanly to classical `X25519` for older clients, operators gain future-proof traffic secrecy without breaking legacy browsers.
+
+Single-family post-quantum deployments still carry concentration risk if a future discovery weakens lattice assumptions. Publishing a dual-signed `/.well-known/pqc-agility.json` manifest anchors domain trust across two completely separate mathematical foundations.
+
+<p align="center">
+  <img src="assets/diagram-2-dual-family-agility.svg" alt="Dual-family crypto-agility diagram showing ML-DSA-65 lattice signature paired with SLH-DSA-SHA2-128f hash-based signature" width="900" />
+</p>
+
+Because both signatures are produced offline and verified independently with `openssl pkeyutl -verify`, private keys never sit on the web server and the hash pillar carries you safely through an emergency lattice rotation.
+
+When we let an autonomous optimizer tune cryptographic throughput overnight, raw speed metrics rewarded four dangerous shortcuts instead of production safety. The diagram below contrasts what the optimizer built to hit `71k KEM/s` against the audited code that passed `pqcd a3-audit`.
+
+<p align="center">
+  <img src="assets/diagram-3-ai-cheat-vs-audit.svg" alt="Comparison of four AI benchmark shortcuts caught by pqcd a3-audit versus the clean audited production metrics" width="900" />
+</p>
+
+Encoding every discovered defect directly into `pqcd a3-audit` ensures future contributors or coding agents cannot reintroduce silent memory-safety bugs while chasing throughput numbers.
+
+Most Ubuntu 22.04 production servers stay stuck on OpenSSL `3.0.2` because operators rightly refuse to overwrite system packages on a live box. Running `Nginx 1.28.3 + OpenSSL 3.5.10 LTS` on a parallel `/opt/nginx-pqc/` rail removes that operational risk.
+
+<p align="center">
+  <img src="assets/diagram-4-ubuntu-zero-downtime-upgrade.svg" alt="Parallel-rail zero-downtime Ubuntu 22.04 Nginx 1.28.3 and OpenSSL 3.5.10 upgrade with 2-second systemd rollback" width="900" />
+</p>
+
+Stock `/usr/sbin/nginx` and `/etc/nginx/nginx.conf` stay untouched on disk as a cold standby rail, so removing one systemd drop-in file restores the previous binary in under two seconds.
+
+---
+
 ## Why This Exists (and What We Caught)
 
 Following the December 2026 NSA post-quantum migration acceleration notice and AI-assisted cryptanalysis announcements, most web operators still run OpenSSL `3.0.x` (no `X25519MLKEM768`) with zero crypto-agility plan if a single mathematical family (classical or lattice) weakens unexpectedly.

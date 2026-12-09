@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="t1 d1">
+  <title id="t1">Why Hybrid Post-Quantum TLS Matters</title>
+  <desc id="d1">Comparison of classical X25519 HTTPS versus hybrid X25519 plus ML-KEM-768 post-quantum TLS against harvest-now-decrypt-later attacks.</desc>
+  <rect width="1200" height="630" fill="#f8f8f6"/>
+  <rect x="0" y="0" width="1200" height="6" fill="#15181e"/>
+
+  <!-- Header -->
+  <text x="60" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#454b54" letter-spacing="2">DIAGRAM 01 · HARVEST-NOW, DECRYPT-LATER DEFENSE</text>
+  <text x="60" y="106" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="400" fill="#15181e">Why Hybrid Post-Quantum TLS Stops Recorded Traffic Attacks</text>
+  <text x="60" y="138" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#454b54">One classical lock breaks every recorded session. Two locks from independent math families keep history sealed.</text>
+
+  <!-- LEFT CARD: CLASSICAL ONLY -->
+  <rect x="60" y="172" width="515" height="388" rx="6" fill="#ffffff" stroke="#cfd5df" stroke-width="1.5"/>
+  <rect x="60" y="172" width="515" height="6" rx="3" fill="#b42318"/>
+  <text x="88" y="214" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#b42318" letter-spacing="1.2">TODAY · 1 LOCK (CLASSICAL X25519)</text>
+
+  <!-- Step 1 -->
+  <rect x="88" y="234" width="459" height="58" rx="5" fill="#f8f8f6" stroke="#e2e6ee" stroke-width="1"/>
+  <text x="108" y="259" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#15181e">1. Browser connects over standard TLS 1.3</text>
+  <text x="108" y="280" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#454b54">Key exchange uses classical X25519 elliptic curve only</text>
+
+  <line x1="317" y1="292" x2="317" y2="314" stroke="#b42318" stroke-width="2"/>
+  <polygon points="311,310 323,310 317,320" fill="#b42318"/>
+
+  <!-- Step 2 -->
+  <rect x="88" y="322" width="459" height="58" rx="5" fill="#f8f8f6" stroke="#e2e6ee" stroke-width="1"/>
+  <text x="108" y="347" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#15181e">2. Passive attacker records encrypted traffic</text>
+  <text x="108" y="368" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#454b54">Stored cheaply on disk waiting for future cryptanalysis</text>
+
+  <line x1="317" y1="380" x2="317" y2="402" stroke="#b42318" stroke-width="2"/>
+  <polygon points="311,398 323,398 317,408" fill="#b42318"/>
+
+  <!-- Step 3 -->
+  <rect x="88" y="410" width="459" height="58" rx="5" fill="#fff5f5" stroke="#f3b5b0" stroke-width="1.2"/>
+  <text x="108" y="435" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#b42318">3. Classical ECC weakens or breaks later</text>
+  <text x="108" y="456" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#7a1b14">Single assumption fails: zero second barrier left</text>
+
+  <!-- Verdict Left -->
+  <rect x="88" y="486" width="459" height="50" rx="5" fill="#b42318"/>
+  <text x="317" y="517" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700" fill="#ffffff">RESULT: ALL PAST RECORDED TRAFFIC READABLE</text>
+
+  <!-- CENTER VS DIVIDER -->
+  <circle cx="600" cy="366" r="22" fill="#15181e"/>
+  <text x="600" y="372" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#ffffff">VS</text>
+
+  <!-- RIGHT CARD: HYBRID PQC -->
+  <rect x="625" y="172" width="515" height="388" rx="6" fill="#ffffff" stroke="#cfd5df" stroke-width="1.5"/>
+  <rect x="625" y="172" width="515" height="6" rx="3" fill="#0b6641"/>
+  <text x="653" y="214" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#0b6641" letter-spacing="1.2">WITH PQC · 2 INDEPENDENT LOCKS (X25519MLKEM768)</text>
+
+  <!-- Dual Lock Row -->
+  <rect x="653" y="234" width="220" height="72" rx="5" fill="#f8f8f6" stroke="#cfd5df" stroke-width="1.2"/>
+  <text x="671" y="261" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#454b54">LOCK 1 · CLASSICAL</text>
+  <text x="671" y="284" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#15181e">X25519 (ECC)</text>
+
+  <rect x="892" y="234" width="220" height="72" rx="5" fill="#eef2ff" stroke="#1f3fd1" stroke-width="1.5"/>
+  <text x="910" y="261" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#1f3fd1">LOCK 2 · LATTICE</text>
+  <text x="910" y="284" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#15181e">ML-KEM-768 (FIPS 203)</text>
+
+  <line x1="882" y1="306" x2="882" y2="328" stroke="#0b6641" stroke-width="2"/>
+  <polygon points="876,324 888,324 882,334" fill="#0b6641"/>
+
+  <!-- Step 2 Right -->
+  <rect x="653" y="336" width="459" height="58" rx="5" fill="#f8f8f6" stroke="#e2e6ee" stroke-width="1"/>
+  <text x="673" y="361" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#15181e">2. Both secrets combined into one session key</text>
+  <text x="673" y="382" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#454b54">Standardized IANA TLS 1.3 group 0x11ec (~0.24 ms)</text>
+
+  <line x1="882" y1="394" x2="882" y2="404" stroke="#0b6641" stroke-width="2"/>
+  <polygon points="876,401 888,401 882,410" fill="#0b6641"/>
+
+  <!-- Step 3 Right -->
+  <rect x="653" y="410" width="459" height="58" rx="5" fill="#eefaf4" stroke="#a6e3c7" stroke-width="1.2"/>
+  <text x="673" y="435" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#0b6641">3. Either single math family fails later</text>
+  <text x="673" y="456" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#0b6641">Break X25519? Lattice holds. Break Lattice? X25519 holds.</text>
+
+  <!-- Verdict Right -->
+  <rect x="653" y="486" width="459" height="50" rx="5" fill="#0b6641"/>
+  <text x="882" y="517" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700" fill="#ffffff">RESULT: MUST BREAK BOTH FAMILIES TO DECRYPT</text>
+
+  <!-- Footer -->
+  <text x="60" y="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#454b54">PQC WEB DEFENSE · PRODUCT MADE BY SINCLLM · github.com/mdalexandre/pqc-web-defense</text>
+  <text x="1140" y="600" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#1f3fd1">sincllm.com/tools/pqc-check/</text>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="t2 d2">
+  <title id="t2">Dual-Family Crypto-Agility Trust Root</title>
+  <desc id="d2">How dual ML-DSA-65 lattice and SLH-DSA-SHA2-128f hash-based signatures protect website agility manifests if one mathematical family fails.</desc>
+  <rect width="1200" height="630" fill="#f8f8f6"/>
+  <rect x="0" y="0" width="1200" height="6" fill="#15181e"/>
+
+  <!-- Header -->
+  <text x="60" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#454b54" letter-spacing="2">DIAGRAM 02 · DUAL-FAMILY CRYPTO-AGILITY</text>
+  <text x="60" y="106" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="400" fill="#15181e">What If Lattice Math Breaks Tomorrow? Build Two Bridges.</text>
+  <text x="60" y="138" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#454b54">Every agility manifest requires two independent signature families — never one single-point-of-failure assumption.</text>
+
+  <!-- TOP NODE -->
+  <rect x="275" y="170" width="650" height="78" rx="6" fill="#15181e"/>
+  <text x="600" y="203" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="19" font-weight="700" fill="#ffffff">https://yourdomain.com/.well-known/pqc-agility.json</text>
+  <text x="600" y="230" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#cbd5e1">Signed offline on OpenSSL 3.5+ / 4.0 · Zero private keys stored on the web server</text>
+
+  <!-- Branch Lines -->
+  <line x1="430" y1="248" x2="320" y2="288" stroke="#1f3fd1" stroke-width="2.5"/>
+  <polygon points="315,282 329,288 315,296" fill="#1f3fd1"/>
+  <line x1="770" y1="248" x2="880" y2="288" stroke="#0b6641" stroke-width="2.5"/>
+  <polygon points="871,288 885,282 885,296" fill="#0b6641"/>
+
+  <!-- PILLAR A: LATTICE -->
+  <rect x="60" y="294" width="510" height="176" rx="6" fill="#ffffff" stroke="#1f3fd1" stroke-width="2"/>
+  <rect x="60" y="294" width="510" height="38" rx="4" fill="#eef2ff"/>
+  <text x="84" y="319" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#1f3fd1" letter-spacing="1">PILLAR A · LATTICE FAMILY (NIST FIPS 204)</text>
+  <text x="84" y="364" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="700" fill="#15181e">ML-DSA-65</text>
+  <text x="84" y="396" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" fill="#454b54">Structured Module-LWE lattice digital signature.</text>
+  <text x="84" y="422" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" fill="#454b54">Fast verification, small signature footprint.</text>
+  <text x="84" y="452" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#1f3fd1">Verified via: openssl pkeyutl -verify -rawin</text>
+
+  <!-- PLUS BADGE -->
+  <circle cx="600" cy="382" r="22" fill="#15181e"/>
+  <text x="600" y="390" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700" fill="#ffffff">+</text>
+
+  <!-- PILLAR B: HASH -->
+  <rect x="630" y="294" width="510" height="176" rx="6" fill="#ffffff" stroke="#0b6641" stroke-width="2"/>
+  <rect x="630" y="294" width="510" height="38" rx="4" fill="#eefaf4"/>
+  <text x="654" y="319" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#0b6641" letter-spacing="1">PILLAR B · PURE HASH FAMILY (NIST FIPS 205)</text>
+  <text x="654" y="364" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="700" fill="#15181e">SLH-DSA-SHA2-128f</text>
+  <text x="654" y="396" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" fill="#454b54">Stateless hash-based signature (zero lattice math).</text>
+  <text x="654" y="422" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" fill="#454b54">Security rests solely on one-way SHA-2 collisions.</text>
+  <text x="654" y="452" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#0b6641">Independent fallback if lattices ever weaken</text>
+
+  <!-- Converging arrows -->
+  <line x1="315" y1="470" x2="315" y2="496" stroke="#1f3fd1" stroke-width="2"/>
+  <polygon points="309,492 321,492 315,502" fill="#1f3fd1"/>
+  <line x1="885" y1="470" x2="885" y2="496" stroke="#0b6641" stroke-width="2"/>
+  <polygon points="879,492 891,492 885,502" fill="#0b6641"/>
+
+  <!-- BOTTOM OUTCOME BAR -->
+  <rect x="60" y="504" width="1080" height="64" rx="6" fill="#0b6641"/>
+  <text x="600" y="532" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#ffffff">SINGLE-FAMILY COLLAPSE SURVIVAL: BOTH SIGNATURES MUST VERIFY</text>
+  <text x="600" y="555" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" fill="#d1fae5">Even if a surprise breakthrough weakens lattices, your hash pillar proves authenticity while you trigger emergency key rotation.</text>
+
+  <!-- Footer -->
+  <text x="60" y="604" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#454b54">PQC WEB DEFENSE · PRODUCT MADE BY SINCLLM · github.com/mdalexandre/pqc-web-defense</text>
+  <text x="1140" y="604" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#1f3fd1">sincllm.com/tools/pqc-check/</text>
+</svg>
