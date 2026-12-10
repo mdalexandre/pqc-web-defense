@@ -21,6 +21,7 @@ import binascii
 import hashlib
 import hmac
 import json
+import re
 import secrets
 import struct
 import threading
@@ -78,13 +79,23 @@ _REM2_OK = frozenset("AQgw")
 _REM3_OK = frozenset("AEIMQUYcgkosw048")
 _a2b_base64 = binascii.a2b_base64
 _URLSAFE_ALPHABET = getattr(binascii, "URLSAFE_BASE64_ALPHABET", None)
+_B64_STRICT_NOPAD_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+try:
+    _a2b_base64(b"AQ==", strict_mode=True)
+    _HAS_STRICT_B64 = True
+except TypeError:
+    _HAS_STRICT_B64 = False
 
 
 def _a2b_b64url_compat(token, **_kw):
     rem = len(token) & 3
     if rem == 2 and token[-1] not in _REM2_OK or rem == 3 and token[-1] not in _REM3_OK:
         raise ValueError("malformed token encoding")
-    return _a2b_base64(token.encode("ascii").translate(_B64_TRANS) + b"=" * (-len(token) & 3), strict_mode=True)
+    if _HAS_STRICT_B64:
+        return _a2b_base64(token.encode("ascii").translate(_B64_TRANS) + b"=" * (-len(token) & 3), strict_mode=True)
+    if not _B64_STRICT_NOPAD_RE.match(token):
+        raise ValueError("malformed token encoding")
+    return _a2b_base64(token.encode("ascii").translate(_B64_TRANS) + b"=" * (-len(token) & 3))
 
 
 try:

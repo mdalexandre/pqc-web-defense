@@ -12,6 +12,7 @@ import binascii
 import ctypes
 import ctypes.util
 import hashlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -172,6 +173,12 @@ del _b64_pad_tbl
 _PAD1_OK = frozenset("AEIMQUYcgkosw048")
 _PAD2_OK = frozenset("AQgw")
 _a2b_base64 = binascii.a2b_base64
+_B64_STRICT_PAD_RE = re.compile(r"^[A-Za-z0-9_-]+={0,2}$")
+try:
+    _a2b_base64(b"AQ==", strict_mode=True)
+    _HAS_STRICT_B64 = True
+except TypeError:
+    _HAS_STRICT_B64 = False
 
 
 def _b64d_canonical(txt: str) -> bytes:
@@ -188,7 +195,11 @@ def _b64d_canonical(txt: str) -> bytes:
         elif txt[-2] not in _PAD1_OK:
             raise ValueError("non-canonical base64 encoding")
     try:
-        return _a2b_base64(txt.encode("ascii").translate(_B64_TRANS_PAD), strict_mode=True)
+        if _HAS_STRICT_B64:
+            return _a2b_base64(txt.encode("ascii").translate(_B64_TRANS_PAD), strict_mode=True)
+        if not _B64_STRICT_PAD_RE.match(txt):
+            raise ValueError("non-canonical base64 encoding")
+        return _a2b_base64(txt.encode("ascii").translate(_B64_TRANS_PAD))
     except (binascii.Error, UnicodeError) as exc:
         raise ValueError("non-canonical base64 encoding") from exc
 
