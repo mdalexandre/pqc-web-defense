@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/pqc-web-defense-logo.png" alt="pqc-web-defense: shattered classical padlock revealing an interlocked cobalt lattice and emerald hash monolith" width="780" />
+  <img src="assets/pqc-web-defense-logo.png" alt="PQC WEB DEFENSE by sincllm: brushed-platinum architectural shield enclosing the sincllm calligraphic monogram and crescent swoosh on matte obsidian black" width="780" />
 </p>
 
 # `pqc-web-defense` `v2.0`
