@@ -18,7 +18,7 @@ from typing import Any
 
 from pqcd.tls_probe import probe_tls_pqc, resolve_public_ips, validate_public_hostname
 
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 OPENSSL_BIN = shutil.which("openssl") or "/usr/bin/openssl"
 
 _A3_C_RULES: tuple[tuple[str, str, re.Pattern[str], str], ...] = (
@@ -78,6 +78,12 @@ _A3_PY_RULES: tuple[tuple[str, str, re.Pattern[str], str], ...] = (
         "CRITICAL",
         re.compile(r"-----BEGIN [A-Z ]+ PRIVATE KEY-----"),
         "Literal private-key PEM header embedded in repository source.",
+    ),
+    (
+        "A3_OPENSSL_EVP_MD_CTX_REUSE",
+        "CRITICAL",
+        re.compile(r"(?s)(?:_tls_md_ctx|_tls\.md_ctx)[\s\S]{0,600}EVP_Digest(?:Sign|Verify)Init_ex"),
+        "Thread-local EVP_MD_CTX reused across EVP_DigestSignInit_ex/EVP_DigestVerifyInit_ex without EVP_MD_CTX_reset (OpenSSL 3/4 cross-family signature forgery risk; Exp #40 defect).",
     ),
 )
 
@@ -185,6 +191,8 @@ def a3_audit_repo(target_dir: str) -> dict[str, Any]:
                         "detail": str(exc),
                     })
                 for rule_id, sev, pat, desc in _A3_PY_RULES:
+                    if rule_id == "A3_OPENSSL_EVP_MD_CTX_REUSE" and "EVP_MD_CTX_reset" in txt:
+                        continue
                     for m in pat.finditer(txt):
                         findings.append({
                             "rule_id": rule_id,

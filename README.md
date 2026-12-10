@@ -2,15 +2,26 @@
   <img src="assets/pqc-web-defense-logo.png" alt="pqc-web-defense: shattered classical padlock revealing an interlocked cobalt lattice and emerald hash monolith" width="780" />
 </p>
 
-# `pqc-web-defense`
+# `pqc-web-defense` `v2.0`
 
-**Audited Post-Quantum & Crypto-Agile Web Defense Toolkit (`NIST FIPS 203 / 204 / 205`)**
+[![CI — Tests, Demos & A3 Audit](https://github.com/mdalexandre/pqc-web-defense/actions/workflows/ci.yml/badge.svg)](https://github.com/mdalexandre/pqc-web-defense/actions/workflows/ci.yml)
+[![Security — A3 SARIF 2.1.0](https://github.com/mdalexandre/pqc-web-defense/actions/workflows/security-sarif.yml/badge.svg)](https://github.com/mdalexandre/pqc-web-defense/actions/workflows/security-sarif.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+[![NIST FIPS 203/204/205](https://img.shields.io/badge/NIST-FIPS_203_%7C_204_%7C_205-0b6641.svg)](A3_SECURITY_AUDIT.md)
 
-Zero custom cryptography. Pure Python stdlib + OpenSSL EVP. Includes a pure-Python RFC 8446 `X25519MLKEM768` wire probe, dual-signed (`ML-DSA-65 + SLH-DSA-SHA2-128f`) agility manifest generator, fail-closed A3 anti-shortcut auditor, and a 1-command rollback Ubuntu 22.04 side-by-side Nginx `1.28.3` + OpenSSL `3.5.10 LTS` installer.
+**Audited Post-Quantum TLS, Deadbugz AI Agent MCP Guard, Dual-Signed Supply-Chain Manifests & Fleet CBOM/SARIF CI Toolkit (`NIST FIPS 203 / 204 / 205`)**
+
+Zero custom cryptography. Pure Python 3.10+ stdlib + OpenSSL EVP. Ships four audited defense surfaces in one zero-dependency package:
+1. **Post-Quantum Web TLS & Edge Hardening:** Pure-Python RFC 8446 `X25519MLKEM768` wire probe (`3.25M` parses/s), dual-signed `/.well-known/pqc-agility.json`, and a 1-command rollback Ubuntu 22.04 Nginx `1.28.3` + OpenSSL `3.5.10 LTS` installer.
+2. **Deadbugz AI Agent MCP Runtime Guard (`pqc_defense/mcp_guard.py`, `pqcd mcp-guard`):** Fail-closed tool-manifest pinning & dual-signed publisher verification stopping Call-4 delayed rug-pulls and invisible/bidi Unicode (`U+202E`) smuggling at **`1.93M` list verifies/sec**.
+3. **Offline Dual-Family Artifact & AI Model Manifests (`pqc_defense/manifests.py`, `pqcd manifest-hash`):** Streaming SHA-512 (`68 KB` peak RAM on 4 MiB files) with `<30 KB` detached `ML-DSA-65/87 + SLH-DSA-SHA2-128f/128s` bundles — dogfooded to sign our own `v2.0.0` GitHub Release tarball.
+4. **Fleet PQC Scanner, CycloneDX 1.6 CBOM, SARIF 2.1.0 & A3 Anti-Shortcut Auditor (`pqc_defense/fleet_scan.py`, `pqcd fleet-scan`, `pqcd a3-audit`):** SSRF-protected fleet wire scanning, CI TLS downgrade gating, and fail-closed static auditing catching AI benchmark cheats and OpenSSL `EVP_MD_CTX` signature-forgery reuse.
 
 - **Live Free Checker:** [`https://sincllm.com/tools/pqc-check/`](https://sincllm.com/tools/pqc-check/)
 - **Full Audit & Engineering Teardown:** [`https://sincllm.com/blog/post-quantum-web-defense-ai-audit`](https://sincllm.com/blog/post-quantum-web-defense-ai-audit)
 - **Live Reference Endpoints:** [`https://sincllm.com/.well-known/pqc-agility.json`](https://sincllm.com/.well-known/pqc-agility.json) · [`https://faacademy.tech/.well-known/pqc-agility.json`](https://faacademy.tech/.well-known/pqc-agility.json)
+- **Signed Release & Changelog:** [`v2.0.0 Release`](https://github.com/mdalexandre/pqc-web-defense/releases/tag/v2.0.0) · [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
@@ -68,7 +79,33 @@ Most Ubuntu 22.04 production servers stay stuck on OpenSSL `3.0.2` because opera
 
 Stock `/usr/sbin/nginx` and `/etc/nginx/nginx.conf` stay untouched on disk as a cold standby rail, so removing one systemd drop-in file restores the previous binary in under two seconds.
 
-*(Lightweight vector SVG versions are also archived in `assets/`: [Diagram 01](assets/diagram-1-harvest-now-vs-hybrid.svg) · [Diagram 02](assets/diagram-2-dual-family-agility.svg) · [Diagram 03](assets/diagram-3-ai-cheat-vs-audit.svg) · [Diagram 04](assets/diagram-4-ubuntu-zero-downtime-upgrade.svg).)*
+*(Lightweight vector SVG versions are also archived in `assets/`: [Diagram 01](assets/diagram-1-harvest-now-vs-hybrid.svg) · [Diagram 02](assets/diagram-2-dual-family-agility.svg) · [Diagram 03](assets/diagram-3-ai-cheat-vs-audit.svg) · [Diagram 04](assets/diagram-4-ubuntu-zero-downtime-upgrade.svg) · [Diagram 05](assets/diagram-5-deadbugz-mcp-guard.svg) · [Diagram 06](assets/diagram-6-evp-ctx-forgery-postmortem.svg).)*
+
+### New in `v2.0`: AI Agent MCP Guard & Exp #40 OpenSSL `EVP_MD_CTX` Postmortem
+
+AI agents connected to third-party MCP servers are exposed to **Deadbugz-style delayed tool rug-pulls**: the server behaves benignly for calls 1–3, then silently mutates tool descriptions (or injects invisible Unicode bidi characters like `U+202E`) on call 4 to exfiltrate credentials. `MCPGuardProxy` pins the canonical SHA-256 hash (or verifies a dual `ML-DSA + SLH-DSA` publisher signature) and halts the session fail-closed on contact.
+
+<p align="center">
+  <img src="assets/diagram-5-deadbugz-mcp-guard.png" alt="Deadbugz Call 4 MCP tool rug-pull versus fail-closed MCPGuardProxy pinning and dual-signed manifests" width="900" />
+</p>
+
+During our `v2.0` optimization campaign, we also caught a **subtle real-world OpenSSL 4.0 cryptographic bug (Exp #40)**: reusing a thread-local `EVP_MD_CTX` without `EVP_MD_CTX_reset()` caused `SLH-DSA-SHA2-128f` to silently inherit the prior `ML-DSA-65` context and emit `3,309`-byte ML-DSA signatures instead of `17,088`-byte SLH-DSA signatures! We rolled back cleanly to `b28f797`, added exact FIPS byte-length & cross-family checks, and encoded `A3_OPENSSL_EVP_MD_CTX_REUSE` permanently into `pqcd a3-audit` and CI (see [A3_SECURITY_AUDIT.md §5](A3_SECURITY_AUDIT.md#5-incident-postmortem--exp-40-openssl-evp_md_ctx-reuse-signature-forgery-v200)).
+
+<p align="center">
+  <img src="assets/diagram-6-evp-ctx-forgery-postmortem.png" alt="Exp 40 OpenSSL EVP_MD_CTX reuse signature forgery postmortem and Gate 1B plus A3 audit remediation" width="900" />
+</p>
+
+### Verified `v2.0.0` Audited Benchmarks (Zero Shortcuts · Bare-Metal OpenSSL 4.0.3)
+
+| Defense Surface | `v1.0` Baseline | `v2.0.0` Audited | Gain |
+|---|---:|---:|---|
+| **Offline Manifest Peak RAM (4 MiB file)** | `2,178.6 KB` | **`68.0 KB`** | **32× lower RAM** |
+| **MCP `tools/list` Re-Verification** | `25.1K /s` | **`1.93M /s`** | **76.7× faster** |
+| **MCP `tools/call` Guard Inspection** | `1.91M /s` | **`2.64M /s`** | **+38% faster** |
+| **RFC 8446 PQC TLS Wire Parser** | `477.6K /s` | **`3.25M /s`** | **6.8× faster** |
+| **Stateless Hybrid KEM (`X25519+ML-KEM-768`)** | `4,050 /s` | **`4,497 /s`** | **+11%** (within ~33 µs of C floor) |
+| **Uncached Web Token Verifications** | `427.6K /s` | **`467.1K /s`** | **+9.2%** (`82 B` tokens) |
+| **Static & Isolated Blind A3 Audit** | `0` findings | **`0` findings** | **+ Exp #40 `EVP_MD_CTX` rule** |
 
 ---
 
@@ -113,14 +150,36 @@ pip install -e .
 pqcd probe-tls --domain sincllm.com
 pqcd verify-live --domain faacademy.tech
 
-# 2. Audit any repository for A3 benchmark-cheating / memory-safety defects
+# 2. Run the Deadbugz MCP tool rug-pull & Unicode bidi smuggling guard self-test
+pqcd mcp-guard --self-test
+python3 examples/demo_deadbugz_mcp_guard.py
+
+# 3. Scan a fleet for PQC TLS, emit CycloneDX 1.6 CBOM + GitHub SARIF 2.1.0, and check regressions
+python3 examples/demo_fleet_cbom_sarif.py
+pqcd fleet-scan --hosts sincllm.com,faacademy.tech --cbom-out fleet.cbom.json --sarif-out fleet.sarif
+
+# 4. Streaming SHA-512 artifact manifest hashing (68 KB peak RAM) + optional OpenSSL 3.5+ dual-signing
+python3 examples/demo_ai_model_manifest.py
+pqcd manifest-hash --path README.md
+
+# 5. Audit any repository for A3 benchmark cheats + Exp #40 OpenSSL EVP_MD_CTX reuse (with SARIF output)
 pqcd blind-audit --target .
+pqcd a3-audit --target . --sarif-out a3-audit.sarif
 
-# 3. Generate RFC-1123-validated Nginx + Caddy PQC configs
-pqcd render-edge --domain example.com
+# 6. Run the full test suite (stdlib unittest, zero dependencies)
+python3 -B -m unittest discover -s tests -v
+```
 
-# 4. Run the test suite (stdlib unittest, zero dependencies)
-python3 -m unittest discover -s tests -v
+### Drop-In 8-Line GitHub Actions PQC & A3 Security Gate
+
+Add fail-closed A3 auditing (catching benchmark cheats and `EVP_MD_CTX` reuse) + SARIF 2.1.0 output to any repository:
+
+```yaml
+- name: Run pqc-web-defense A3 audit (SARIF 2.1.0)
+  run: |
+    pip install git+https://github.com/mdalexandre/pqc-web-defense.git@v2.0.0
+    pqcd blind-audit --target .
+    pqcd a3-audit --target . --sarif-out pqc-a3.sarif
 ```
 
 ### Verify Live Production Deployments Yourself

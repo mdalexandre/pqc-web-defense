@@ -1,0 +1,45 @@
+name: CI — Tests, Demos & A3 Security Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-audit:
+    name: Python ${{ matrix.python-version }} · Tests + A3 Blind Audit
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install editable package (zero runtime dependencies)
+        run: pip install --no-build-isolation -e . || pip install -e .
+
+      - name: Run full unit, wedge, and Exp #40 EVP_MD_CTX regression suite
+        run: python -B -m unittest discover -s tests -v
+
+      - name: Run zero-dependency v2.0 runnable demos
+        run: |
+          python -B examples/demo_deadbugz_mcp_guard.py
+          python -B examples/demo_fleet_cbom_sarif.py
+          python -B examples/demo_ai_model_manifest.py
+
+      - name: Run CLI self-test & isolated OS-process A3 blind audit
+        run: |
+          pqcd mcp-guard --self-test
+          pqcd blind-audit --target .

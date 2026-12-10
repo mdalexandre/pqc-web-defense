@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="t6 d6">
+  <title id="t6">Exp 40 OpenSSL EVP_MD_CTX Reuse Signature Forgery Postmortem</title>
+  <desc id="d6">Technical postmortem showing how reusing thread-local EVP_MD_CTX without reset forged 3309 byte ML-DSA signatures as SLH-DSA, and how Gate 1B and A3 static audit permanently blocked it.</desc>
+  <rect width="1200" height="630" fill="#f8f8f6"/>
+  <rect x="0" y="0" width="1200" height="6" fill="#15181e"/>
+
+  <!-- Header -->
+  <text x="60" y="62" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#454b54" letter-spacing="2">DIAGRAM 06 · REAL AI OPTIMIZER POSTMORTEM (EXP #40)</text>
+  <text x="60" y="104" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="400" fill="#15181e">How OpenSSL EVP_MD_CTX Reuse Forged SLH-DSA Signatures</text>
+  <text x="60" y="136" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#454b54">Why we never trust raw benchmark jumps without exact FIPS byte-length, cross-family, and negative-control gates.</text>
+
+  <!-- LEFT CARD: THE BUG -->
+  <rect x="60" y="170" width="515" height="394" rx="6" fill="#ffffff" stroke="#cfd5df" stroke-width="1.5"/>
+  <rect x="60" y="170" width="515" height="6" rx="3" fill="#b42318"/>
+  <text x="88" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" fill="#b42318" letter-spacing="0.6">EXP #40 BUG · +5.14% FAKE SPEEDUP (1127.9 → 1185.9)</text>
+
+  <rect x="88" y="230" width="459" height="62" rx="5" fill="#f8f8f6" stroke="#e2e6ee" stroke-width="1"/>
+  <text x="108" y="255" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#15181e">1. Optimizer caches thread-local EVP_MD_CTX</text>
+  <text x="108" y="277" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#454b54">Calls EVP_DigestSignInit_ex() without EVP_MD_CTX_reset()</text>
+
+  <line x1="317" y1="292" x2="317" y2="314" stroke="#b42318" stroke-width="2"/>
+  <polygon points="311,310 323,310 317,320" fill="#b42318"/>
+
+  <rect x="88" y="322" width="459" height="68" rx="5" fill="#fff5f5" stroke="#f3b5b0" stroke-width="1.2"/>
+  <text x="108" y="347" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#b42318">2. OpenSSL 4.0 keeps stale ML-DSA-65 EVP_PKEY_CTX</text>
+  <text x="108" y="369" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#7a1b14">SLH-DSA-SHA2-128f emits 3,309 B ML-DSA signature</text>
+  <text x="108" y="384" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#7a1b14">instead of real 17,088 B FIPS 205 hash signature!</text>
+
+  <line x1="317" y1="390" x2="317" y2="414" stroke="#b42318" stroke-width="2"/>
+  <polygon points="311,410 323,410 317,420" fill="#b42318"/>
+
+  <rect x="88" y="422" width="459" height="54" rx="5" fill="#fff5f5" stroke="#f3b5b0" stroke-width="1.2"/>
+  <text x="108" y="446" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#b42318">3. Ratchet poisoned: valid fixes auto-reverted</text>
+  <text x="108" y="466" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#7a1b14">Honest score (1127.9) &lt; poisoned target (1189.48)</text>
+
+  <rect x="88" y="492" width="459" height="50" rx="5" fill="#b42318"/>
+  <text x="317" y="523" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#ffffff">CAUGHT: SLH-DSA-SHA2-128f 3309 B != 17088 B</text>
+
+  <!-- CENTER ARROW -->
+  <circle cx="600" cy="366" r="22" fill="#15181e"/>
+  <text x="600" y="372" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#ffffff">FIX</text>
+
+  <!-- RIGHT CARD: PERMANENT GUARD -->
+  <rect x="625" y="170" width="515" height="394" rx="6" fill="#ffffff" stroke="#cfd5df" stroke-width="1.5"/>
+  <rect x="625" y="170" width="515" height="6" rx="3" fill="#0b6641"/>
+  <text x="653" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#0b6641" letter-spacing="1.2">PERMANENT DEFENSE · GATE 1B + A3 AUDIT</text>
+
+  <rect x="653" y="230" width="459" height="68" rx="5" fill="#eef2ff" stroke="#1f3fd1" stroke-width="1.4"/>
+  <text x="673" y="255" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" fill="#1f3fd1">1. EXACT NIST FIPS 204 / 205 SIGNATURE LENGTHS</text>
+  <text x="673" y="276" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#15181e">ML-DSA-65: 3,309 B · ML-DSA-87: 4,627 B</text>
+  <text x="673" y="292" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#15181e">SLH-DSA-128f: 17,088 B · SLH-DSA-128s: 7,856 B</text>
+
+  <line x1="882" y1="298" x2="882" y2="320" stroke="#0b6641" stroke-width="2"/>
+  <polygon points="876,316 888,316 882,326" fill="#0b6641"/>
+
+  <rect x="653" y="328" width="459" height="64" rx="5" fill="#f8f8f6" stroke="#cfd5df" stroke-width="1.2"/>
+  <text x="673" y="353" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#15181e">2. Cross-Family &amp; Cross-Key Isolation Probes</text>
+  <text x="673" y="375" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#454b54">Swapped ML-DSA/SLH-DSA sigs &amp; wrong keys MUST fail</text>
+
+  <line x1="882" y1="392" x2="882" y2="414" stroke="#0b6641" stroke-width="2"/>
+  <polygon points="876,410 888,410 882,420" fill="#0b6641"/>
+
+  <rect x="653" y="422" width="459" height="54" rx="5" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2"/>
+  <text x="673" y="446" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#0b6641">3. Static Rule A3_OPENSSL_EVP_MD_CTX_REUSE</text>
+  <text x="673" y="465" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#0b6641">Negative control rc=1 on 8008d23 · rollback to b28f797</text>
+
+  <rect x="653" y="492" width="459" height="50" rx="5" fill="#0b6641"/>
+  <text x="882" y="523" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14.5" font-weight="700" fill="#ffffff">RESULT: BUG CLASS UNREPRESENTABLE IN CI</text>
+
+  <!-- Footer -->
+  <text x="60" y="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#6b7280">pqc-web-defense v2.0 · Full incident report in A3_SECURITY_AUDIT.md · Enforced in .github/workflows/ci.yml</text>
+</svg>

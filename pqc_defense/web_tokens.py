@@ -77,6 +77,22 @@ del _b64_tbl
 _REM2_OK = frozenset("AQgw")
 _REM3_OK = frozenset("AEIMQUYcgkosw048")
 _a2b_base64 = binascii.a2b_base64
+_URLSAFE_ALPHABET = getattr(binascii, "URLSAFE_BASE64_ALPHABET", None)
+
+
+def _a2b_b64url_compat(token, **_kw):
+    rem = len(token) & 3
+    if rem == 2 and token[-1] not in _REM2_OK or rem == 3 and token[-1] not in _REM3_OK:
+        raise ValueError("malformed token encoding")
+    return _a2b_base64(token.encode("ascii").translate(_B64_TRANS) + b"=" * (-len(token) & 3), strict_mode=True)
+
+
+try:
+    if _URLSAFE_ALPHABET is None or _a2b_base64("AQ", strict_mode=True, padded=False, alphabet=_URLSAFE_ALPHABET, canonical=True) != b"\x01":
+        raise TypeError
+    _a2b_b64url = _a2b_base64
+except (TypeError, ValueError, binascii.Error):
+    _a2b_b64url = _a2b_b64url_compat
 _compare_digest = hmac.compare_digest
 _time_time = time.time
 _json_loads = json.loads
@@ -288,21 +304,12 @@ class WebTokenAuthority:
         n = len(token)
         if not n or n > MAX_TOKEN_CHARS:
             raise ValueError("invalid token framing")
-        rem = n & 3
-        if rem == 1:
+        if n & 3 == 1:
             raise ValueError("malformed token encoding")
         try:
-            if rem == 0:
-                raw = _a2b_base64(token.encode("ascii").translate(_B64_TRANS), strict_mode=True)
-            elif rem == 2:
-                if token[-1] not in _REM2_OK:
-                    raise ValueError("malformed token encoding")
-                raw = _a2b_base64(token.encode("ascii").translate(_B64_TRANS) + b"==", strict_mode=True)
-            else:
-                if token[-1] not in _REM3_OK:
-                    raise ValueError("malformed token encoding")
-                raw = _a2b_base64(token.encode("ascii").translate(_B64_TRANS) + b"=", strict_mode=True)
-        except (ValueError, binascii.Error, UnicodeError) as exc:
+            # One C pass: strict url-safe alphabet, no padding, canonical tail bits.
+            raw = _a2b_b64url(token, strict_mode=True, padded=False, alphabet=_URLSAFE_ALPHABET, canonical=True)
+        except (ValueError, binascii.Error, UnicodeError, TypeError) as exc:
             raise ValueError("malformed token encoding") from exc
         raw_len = len(raw)
         if raw_len < _MIN_TOKEN_BYTES:
@@ -319,12 +326,25 @@ class WebTokenAuthority:
             raise ValueError("token authentication failed")
 
         vm, iat_d, ttl = _HDR_UNPACK(payload_bytes)
-        if (type(audience) is not str and not isinstance(audience, str)) or not _compare_digest(
-            audience.encode("utf-8"), self.audience.encode("utf-8")
+        if audience is not self.audience and (
+            (type(audience) is not str and not isinstance(audience, str))
+            or not _compare_digest(audience.encode("utf-8"), self.audience.encode("utf-8"))
         ):
             raise ValueError("audience mismatch")
         try:
-            if vm == _VM_MODE1:
+            if vm == _VM_MODE2:
+                parts = payload_bytes[_HDR_SIZE:].decode("utf-8").split("\x00")
+                plen = len(parts)
+                if plen == 6:
+                    jti, sub, k1, v1, k2, v2 = parts
+                    claims = {k1: v1, k2: v2}
+                elif plen < 4 or (plen & 1):
+                    raise ValueError("malformed token payload")
+                else:
+                    jti = parts[0]
+                    sub = parts[1]
+                    claims = {parts[i]: parts[i + 1] for i in range(2, plen, 2)}
+            elif vm == _VM_MODE1:
                 parts = payload_bytes[_HDR_SIZE:].decode("utf-8").split("\x00")
                 if len(parts) != 4:
                     raise ValueError("malformed token payload")
@@ -336,14 +356,6 @@ class WebTokenAuthority:
                     raise ValueError("malformed token payload")
                 jti, sub = parts
                 claims = {}
-            elif vm == _VM_MODE2:
-                parts = payload_bytes[_HDR_SIZE:].decode("utf-8").split("\x00")
-                plen = len(parts)
-                if plen < 4 or (plen & 1):
-                    raise ValueError("malformed token payload")
-                jti = parts[0]
-                sub = parts[1]
-                claims = {parts[i]: parts[i + 1] for i in range(2, plen, 2)}
             elif vm == _VM_MODE3:
                 if len(payload_bytes) < _HDR_SIZE + _FALLBACK_HDR_SIZE:
                     raise ValueError("invalid token framing")

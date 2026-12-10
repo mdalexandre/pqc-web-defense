@@ -4,19 +4,40 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pqc-web-defense"
-version = "1.0.0"
-description = "Audited Post-Quantum & Crypto-Agile Web Defense Toolkit (NIST FIPS 203/204/205, X25519MLKEM768 wire probe, A3 static audit, dual-signed agility manifests, and zero-downtime Ubuntu 22.04 Nginx PQC upgrade)."
+version = "2.0.0"
+description = "Audited Post-Quantum TLS, Deadbugz AI Agent MCP Guard, Dual-Signed Supply-Chain Manifests, and CycloneDX CBOM / SARIF CI Toolkit (NIST FIPS 203/204/205)."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
 authors = [{ name = "Mario Alexandre", email = "security@sincllm.com" }]
-keywords = ["post-quantum", "cryptography", "ml-kem", "ml-dsa", "slh-dsa", "x25519mlkem768", "tls13", "crypto-agility", "nginx"]
+keywords = [
+    "post-quantum",
+    "pqc",
+    "cryptography",
+    "ml-kem",
+    "ml-dsa",
+    "slh-dsa",
+    "x25519mlkem768",
+    "tls13",
+    "crypto-agility",
+    "mcp-security",
+    "ai-security",
+    "cbom",
+    "cyclonedx",
+    "sarif",
+    "supply-chain-security",
+    "nginx",
+]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: System Administrators",
     "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Security :: Cryptography",
 ]
 
@@ -27,6 +48,7 @@ pqcd = "pqcd.cli:main"
 Homepage = "https://sincllm.com/blog/post-quantum-web-defense-ai-audit"
 LiveChecker = "https://sincllm.com/tools/pqc-check/"
 Repository = "https://github.com/mdalexandre/pqc-web-defense"
+Changelog = "https://github.com/mdalexandre/pqc-web-defense/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 include = ["pqc_defense*", "pqcd*"]

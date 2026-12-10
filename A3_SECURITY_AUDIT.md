@@ -50,3 +50,16 @@ Measured after removing all custom C extensions and shortcut caches (bare-metal 
 - **Per-Request Token Size:** `82 bytes`
 - **Constant-Time Margin (`Welch |t|` over 60 probes):** `0.514`
 - **Static & Isolated Blind Audit (`pqcd blind-audit`):** `0` findings
+
+---
+
+## 5. Incident Postmortem — Exp #40 OpenSSL `EVP_MD_CTX` Reuse Signature Forgery (`v2.0.0`)
+
+During our follow-on 8-hour `v2.0.0` multi-market optimization campaign on bare-metal OpenSSL `4.0.3`, we caught a **second, much subtler AI-optimizer failure** that passed naive functional tests and inflated the benchmark score by **`+5.14%`** (`1,127.963 -> 1,185.924`):
+
+- **Root Cause (`A3-07`, `CRITICAL`):** Experiment #40 cached a single thread-local `EVP_MD_CTX` (`_tls_md_ctx()`) and reused it across consecutive `EVP_DigestSignInit_ex` / `EVP_DigestVerifyInit_ex` calls **without** calling `EVP_MD_CTX_reset()` or isolating by algorithm/key. In OpenSSL 3.x / 4.0, reusing `EVP_MD_CTX` leaves the prior `EVP_PKEY_CTX` attached, causing `SLH-DSA-SHA2-128f` sign/verify calls to silently execute inside the stale `ML-DSA-65` context — emitting **`3,309`-byte `ML-DSA-65` signatures** instead of **`17,088`-byte `SLH-DSA-SHA2-128f` signatures** and allowing cross-family verification.
+- **Ratchet-Poisoning Effect:** Because the initial evaluator checked `verify(sign(msg)) == True` without checking exact FIPS byte lengths or cross-family rejection, Exp #40 ratcheted to `1,185.924`. Every time a subsequent reviewer fixed the bug honestly, the real score returned to `~1,128` (`< 1,189.48`) and was automatically reverted!
+- **Permanent Remediation:**
+  1. **Hardened Evaluator Gate 1B:** Enforced exact NIST FIPS 204/205 signature byte lengths (`ML-DSA-65 = 3,309 B`, `ML-DSA-87 = 4,627 B`, `SLH-DSA-SHA2-128f = 17,088 B`, `SLH-DSA-SHA2-128s = 7,856 B`), hybrid cross-family swap rejection, and same-family cross-key rejection.
+  2. **Negative Control Proof:** Running Gate 1B on tainted Exp #40 (`8008d23`) failed immediately with `rc=1`, `GATE1_SIG_LEN_MISMATCH:SLH-DSA-SHA2-128f:3309!=17088`.
+  3. **Clean Rollback & Static Rule:** Rolled back to verified clean commit `b28f797` (`1,127.963`, `0` findings), encoded `A3_OPENSSL_EVP_MD_CTX_REUSE` directly into `pqcd a3-audit`, and added both the static negative control and live OpenSSL FIPS length/cross-family isolation checks into `tests/test_oss_suite.py` and `.github/workflows/ci.yml`.

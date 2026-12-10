@@ -111,6 +111,8 @@ try:
     _bind("PEM_write_bio_PrivateKey", ctypes.c_int, [_vp, _vp, _vp, _vp, ctypes.c_int, _vp, _vp])
     _bind("PEM_write_bio_PUBKEY", ctypes.c_int, [_vp, _vp])
     _bind("EVP_PKEY_free", None, [_vp])
+    _bind("EVP_PKEY_get_raw_public_key", ctypes.c_int, [_vp, ctypes.c_char_p, ctypes.POINTER(_sz)])
+    _bind("EVP_PKEY_new_raw_public_key_ex", _vp, [_vp, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, _sz])
     _bind("EVP_PKEY_is_a", ctypes.c_int, [_vp, ctypes.c_char_p])
     _bind("EVP_PKEY_CTX_new_from_name", _vp, [_vp, ctypes.c_char_p, ctypes.c_char_p])
     _bind("EVP_PKEY_CTX_new_from_pkey", _vp, [_vp, _vp, ctypes.c_char_p])
@@ -292,6 +294,77 @@ def _evp_keygen(alg: str) -> tuple[bytes, bytes]:
     pub = _bio_pem(lambda b: _lc.PEM_write_bio_PUBKEY(b, pk.ptr))
     priv = _bio_pem(lambda b: _lc.PEM_write_bio_PrivateKey(b, pk.ptr, None, None, 0, None, None))
     return pub, priv
+
+
+# Raw RFC 7748 public-key lengths for the ECDH families (compact KEM "ciphertext").
+_ECDH_RAW_LEN = {"X25519": 32, "X448": 56}
+_PEM_PREFIX = b"-----BEGIN"
+
+
+class _KeygenCtx:
+    """Owned, keygen-initialised EVP_PKEY_CTX* (holds no key material); freed on GC."""
+
+    __slots__ = ("ptr",)
+
+    def __init__(self, alg: str) -> None:
+        ctx = _lc.EVP_PKEY_CTX_new_from_name(None, alg.encode("ascii"), None)
+        if not ctx:
+            raise RuntimeError(f"EVP_PKEY_CTX_new_from_name({alg}) failed")
+        if _lc.EVP_PKEY_keygen_init(ctx) != 1:
+            _lc.EVP_PKEY_CTX_free(ctx)
+            raise RuntimeError(f"keygen init failed for {alg}")
+        self.ptr = ctx
+
+    def __del__(self) -> None:
+        if self.ptr and _lc is not None:
+            _lc.EVP_PKEY_CTX_free(self.ptr)
+            self.ptr = None
+
+
+# Per-thread (never shared) keygen contexts for fresh ephemeral ECDH keys: only the
+# EVP algorithm-fetch/init setup is reused; every call still generates a new key.
+_tls = threading.local()
+
+
+def _evp_ephemeral(alg: str) -> _PKey:
+    ctxs = getattr(_tls, "keygen", None)
+    if ctxs is None:
+        ctxs = _tls.keygen = {}
+    kc = ctxs.get(alg)
+    if kc is None:
+        kc = ctxs[alg] = _KeygenCtx(alg)
+    out = _vp()
+    if _lc.EVP_PKEY_generate(kc.ptr, ctypes.byref(out)) != 1 or not out.value:
+        _lc.ERR_clear_error()
+        ctxs.pop(alg, None)
+        raise RuntimeError(f"ephemeral keygen failed for {alg}")
+    return _PKey(out.value)
+
+
+def _evp_raw_pub(pk: _PKey, alg: str) -> bytes:
+    """Export an ECDH public key as its fixed-length raw RFC 7748 encoding (no PEM/DER round trip)."""
+    n = _sz(_ECDH_RAW_LEN[alg])
+    buf = ctypes.create_string_buffer(n.value)
+    if _lc.EVP_PKEY_get_raw_public_key(pk.ptr, buf, ctypes.byref(n)) != 1 or n.value != _ECDH_RAW_LEN[alg]:
+        _lc.ERR_clear_error()
+        raise RuntimeError("raw public key export failed")
+    return buf.raw
+
+
+def _evp_load_ecdh_peer(alg: str, ct: bytes) -> _PKey:
+    """Load an ephemeral ECDH peer key: strict fixed-length raw form, or legacy PEM SPKI envelopes."""
+    if ct.startswith(_PEM_PREFIX):
+        peer = _parse_pem(ct, False)
+        if peer is None or _lc.EVP_PKEY_is_a(peer.ptr, alg.encode("ascii")) != 1:
+            raise ValueError("ECDH derivation failed")
+        return peer
+    if len(ct) != _ECDH_RAW_LEN[alg]:
+        raise ValueError("ECDH derivation failed")
+    ptr = _lc.EVP_PKEY_new_raw_public_key_ex(None, alg.encode("ascii"), None, ct, len(ct))
+    if not ptr:
+        _lc.ERR_clear_error()
+        raise ValueError("ECDH derivation failed")
+    return _PKey(ptr)
 
 
 def _evp_derive(priv: _PKey, peer: _PKey) -> bytes:
@@ -526,9 +599,8 @@ def kem_encap(alg: str, pub_pem: bytes) -> tuple[bytes, bytes]:
         if peer is None:
             raise ValueError("invalid KEM public key")
         if alg in ("X25519", "X448"):
-            eph = _evp_keygen_raw(alg)
-            eph_pub = _bio_pem(lambda b: _lc.PEM_write_bio_PUBKEY(b, eph.ptr))
-            return eph_pub, _evp_derive(eph, peer)
+            eph = _evp_ephemeral(alg)
+            return _evp_raw_pub(eph, alg), _evp_derive(eph, peer)
         return _evp_encap(peer)
     if alg in ("X25519", "X448"):
         eph_pub, eph_priv = _gen_keypair(alg)
@@ -562,10 +634,7 @@ def kem_decap(alg: str, priv_pem: bytes, ct: bytes) -> bytes:
         if sk is None:
             raise ValueError("invalid KEM private key")
         if alg in ("X25519", "X448"):
-            peer = _parse_pem(bytes(ct), False)
-            if peer is None or _lc.EVP_PKEY_is_a(peer.ptr, alg.encode("ascii")) != 1:
-                raise ValueError("ECDH derivation failed")
-            return _evp_derive(sk, peer)
+            return _evp_derive(sk, _evp_load_ecdh_peer(alg, bytes(ct)))
         return _evp_decap(sk, bytes(ct))
     if alg in ("X25519", "X448"):
         with tempfile.TemporaryDirectory(prefix="pqc_ecdh_d_") as td:

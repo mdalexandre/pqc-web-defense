@@ -147,7 +147,14 @@ class HybridSignatureSuite:
             {"suite_id": self.suite_id, "algs": list(self.sig_algs), "privs": privs, "pubs": pubs},
         )
 
-    def sign(self, priv_bundle: dict[str, Any], msg: bytes, context: bytes = b"") -> dict[str, Any]:
+    def sign(
+        self,
+        priv_bundle: dict[str, Any],
+        msg: bytes,
+        context: bytes = b"",
+        *,
+        detached: bool = False,
+    ) -> dict[str, Any]:
         if priv_bundle.get("suite_id") != self.suite_id:
             raise ValueError("suite_id mismatch")
         dmsg = self._domain_msg(msg, context)
@@ -155,12 +162,15 @@ class HybridSignatureSuite:
         for alg in self.sig_algs:
             sk = _b64d(priv_bundle["privs"][alg])
             sigs[alg] = _b64e(sig_sign(alg, sk, dmsg))
-        return {
+        bundle: dict[str, Any] = {
             "suite_id": self.suite_id,
             "algs": list(self.sig_algs),
             "sigs": sigs,
-            "domain_msg_b64": _b64e(dmsg),
+            "detached": bool(detached),
         }
+        if not detached:
+            bundle["domain_msg_b64"] = _b64e(dmsg)
+        return bundle
 
     def verify(self, pub_bundle: dict[str, Any], msg: bytes, sig_bundle: dict[str, Any], context: bytes = b"") -> bool:
         if not isinstance(sig_bundle, dict) or not isinstance(pub_bundle, dict):
@@ -192,4 +202,4 @@ class HybridSignatureSuite:
             except Exception:
                 ok = False
             all_ok = all_ok and ok
-        return bool(all_ok and hmac.compare_digest(dmsg, dmsg))
+        return bool(all_ok)
