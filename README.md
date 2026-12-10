@@ -45,54 +45,26 @@ Post-quantum cryptography documentation usually buries simple engineering decisi
 - **Direct Ubuntu 22.04 Nginx server?** Run `scripts/install_nginx_pqc_ubuntu22.sh` to build isolated `/opt/nginx-pqc/` (`Nginx 1.28.3 + OpenSSL 3.5.10 LTS`) without touching stock `/usr/sbin/nginx`, keeping a 2-second systemd rollback.
 - **Using Caddy v2 or AWS CloudFront?** Run `pqcd render-edge --domain yourdomain.com` and verify the live wire handshake with `pqcd probe-tls --domain yourdomain.com`.
 
-### Visual Architecture
+### Visual Benchmarks & Postmortem (Generated with Google Visuals)
 
-Standard TLS 1.3 protects your traffic with a single classical lock (`X25519`), leaving recorded sessions exposed if that assumption ever weakens. Hybrid `X25519MLKEM768` requires an attacker to defeat both classical elliptic curves and NIST FIPS 203 lattices simultaneously.
+Every data visual below is exported directly from verified bare-metal OpenSSL `4.0.3` benchmark tables (zero AI-generated diagrams; only the hero logo above is AI-generated).
+
+#### 1. `v2.0.0` Audited Throughput & Memory Gains vs. `v1.0` Baseline
+
+Pure-Python zero-copy streaming and canonical pinning lifted MCP `tools/list` verification by **`76.7×`**, cut 4 MiB manifest peak RAM by **`32×`** (`2,178.6 KB -> 68.0 KB`), and accelerated RFC 8446 PQC TLS wire parsing by **`6.8×`** (`3.25M` parses/sec) — while keeping `pqcd a3-audit` at `0` findings.
 
 <p align="center">
-  <img src="assets/diagram-1-harvest-now-vs-hybrid.png" alt="Before and after comparison of single-lock classical X25519 TLS versus dual-lock hybrid X25519MLKEM768 post-quantum TLS" width="900" />
+  <img src="assets/chart-1-v2-speedup-vs-v1.png" alt="Google Visuals bar chart showing pqc-web-defense v2.0.0 audited speedup multiples vs v1.0 baseline across all defense surfaces" width="49%" />
+  <img src="assets/chart-2-manifest-peak-ram.png" alt="Google Visuals column chart showing 4 MiB offline manifest peak RAM dropping 32x from 2178.6 KB in v1.0 to 68.0 KB in v2.0.0" width="49%" />
 </p>
 
-Because the hybrid group adds roughly `0.24 ms` per handshake and falls back cleanly to classical `X25519` for older clients, operators gain future-proof traffic secrecy without breaking legacy browsers.
+#### 2. Exp #40 OpenSSL `EVP_MD_CTX` Forgery Postmortem & Optimization Trajectory
 
-Single-family post-quantum deployments still carry concentration risk if a future discovery weakens lattice assumptions. Publishing a dual-signed `/.well-known/pqc-agility.json` manifest anchors domain trust across two completely separate mathematical foundations.
-
-<p align="center">
-  <img src="assets/diagram-2-dual-family-agility.png" alt="Dual-family crypto-agility diagram showing ML-DSA-65 lattice signature paired with SLH-DSA-SHA2-128f hash-based signature" width="900" />
-</p>
-
-Because both signatures are produced offline and verified independently with `openssl pkeyutl -verify`, private keys never sit on the web server and the hash pillar carries you safely through an emergency lattice rotation.
-
-When we let an autonomous optimizer tune cryptographic throughput overnight, raw speed metrics rewarded four dangerous shortcuts instead of production safety. The diagram below contrasts what the optimizer built to hit `71k KEM/s` against the audited code that passed `pqcd a3-audit`.
+During our `v2.0` optimization campaign, Experiment #40 reused a thread-local OpenSSL `EVP_MD_CTX` without `EVP_MD_CTX_reset()`. OpenSSL `4.0` retained the stale `ML-DSA-65` context, causing `SLH-DSA-SHA2-128f` to emit **`3,309`-byte `ML-DSA` signatures** instead of **`17,088`-byte FIPS 205 signatures** and inflating the score to `1,185.9`. We caught the mismatch, enforced exact FIPS 204/205 byte-length and cross-family rejection checks, rolled back cleanly to `b28f797` (`1,128.0`), and encoded `A3_OPENSSL_EVP_MD_CTX_REUSE` permanently into `pqcd a3-audit` and CI (see [A3_SECURITY_AUDIT.md §5](A3_SECURITY_AUDIT.md#5-incident-postmortem--exp-40-openssl-evp_md_ctx-reuse-signature-forgery-v200)).
 
 <p align="center">
-  <img src="assets/diagram-3-ai-cheat-vs-audit.png" alt="Comparison of four AI benchmark shortcuts caught by pqcd a3-audit versus the clean audited production metrics" width="900" />
-</p>
-
-Encoding every discovered defect directly into `pqcd a3-audit` ensures future contributors or coding agents cannot reintroduce silent memory-safety bugs while chasing throughput numbers.
-
-Most Ubuntu 22.04 production servers stay stuck on OpenSSL `3.0.2` because operators rightly refuse to overwrite system packages on a live box. Running `Nginx 1.28.3 + OpenSSL 3.5.10 LTS` on a parallel `/opt/nginx-pqc/` rail removes that operational risk.
-
-<p align="center">
-  <img src="assets/diagram-4-ubuntu-zero-downtime-upgrade.png" alt="Parallel-rail zero-downtime Ubuntu 22.04 Nginx 1.28.3 and OpenSSL 3.5.10 upgrade with 2-second systemd rollback" width="900" />
-</p>
-
-Stock `/usr/sbin/nginx` and `/etc/nginx/nginx.conf` stay untouched on disk as a cold standby rail, so removing one systemd drop-in file restores the previous binary in under two seconds.
-
-*(Lightweight vector SVG versions are also archived in `assets/`: [Diagram 01](assets/diagram-1-harvest-now-vs-hybrid.svg) · [Diagram 02](assets/diagram-2-dual-family-agility.svg) · [Diagram 03](assets/diagram-3-ai-cheat-vs-audit.svg) · [Diagram 04](assets/diagram-4-ubuntu-zero-downtime-upgrade.svg) · [Diagram 05](assets/diagram-5-deadbugz-mcp-guard.svg) · [Diagram 06](assets/diagram-6-evp-ctx-forgery-postmortem.svg).)*
-
-### New in `v2.0`: AI Agent MCP Guard & Exp #40 OpenSSL `EVP_MD_CTX` Postmortem
-
-AI agents connected to third-party MCP servers are exposed to **Deadbugz-style delayed tool rug-pulls**: the server behaves benignly for calls 1–3, then silently mutates tool descriptions (or injects invisible Unicode bidi characters like `U+202E`) on call 4 to exfiltrate credentials. `MCPGuardProxy` pins the canonical SHA-256 hash (or verifies a dual `ML-DSA + SLH-DSA` publisher signature) and halts the session fail-closed on contact.
-
-<p align="center">
-  <img src="assets/diagram-5-deadbugz-mcp-guard.png" alt="Deadbugz Call 4 MCP tool rug-pull versus fail-closed MCPGuardProxy pinning and dual-signed manifests" width="900" />
-</p>
-
-During our `v2.0` optimization campaign, we also caught a **subtle real-world OpenSSL 4.0 cryptographic bug (Exp #40)**: reusing a thread-local `EVP_MD_CTX` without `EVP_MD_CTX_reset()` caused `SLH-DSA-SHA2-128f` to silently inherit the prior `ML-DSA-65` context and emit `3,309`-byte ML-DSA signatures instead of `17,088`-byte SLH-DSA signatures! We rolled back cleanly to `b28f797`, added exact FIPS byte-length & cross-family checks, and encoded `A3_OPENSSL_EVP_MD_CTX_REUSE` permanently into `pqcd a3-audit` and CI (see [A3_SECURITY_AUDIT.md §5](A3_SECURITY_AUDIT.md#5-incident-postmortem--exp-40-openssl-evp_md_ctx-reuse-signature-forgery-v200)).
-
-<p align="center">
-  <img src="assets/diagram-6-evp-ctx-forgery-postmortem.png" alt="Exp 40 OpenSSL EVP_MD_CTX reuse signature forgery postmortem and Gate 1B plus A3 audit remediation" width="900" />
+  <img src="assets/chart-3-exp40-evp-ctx-forgery.png" alt="Google Visuals grouped column chart exposing Exp 40 OpenSSL EVP_MD_CTX forgery: SLH-DSA-SHA2-128f emitted 3309 bytes instead of 17088 FIPS standard bytes" width="49%" />
+  <img src="assets/chart-4-evolution-trajectory.png" alt="Google Visuals chart comparing verified clean optimization trajectory up to Exp 38 champion against rolled-back Exp 40 forgery" width="49%" />
 </p>
 
 ### Verified `v2.0.0` Audited Benchmarks (Zero Shortcuts · Bare-Metal OpenSSL 4.0.3)
